@@ -1,0 +1,54 @@
+[
+  {
+    "id": "interior",
+    "title": "Салон",
+    "items": [
+      { "id": "clean", "name": "Химчистка с разбором сидений и багажника", "price": 16000 },
+      { "id": "wheel", "name": "Перетяжка руля", "price": 25000 }
+    ]
+  },
+  {
+    "id": "body",
+    "title": "Кузов",
+    "items": [
+      { "id": "wrap", "name": "Полная оклейка в цвет", "price": null },
+      { "id": "polish", "name": "Восстановительная полировка", "price": 35000 },
+      { "id": "wash", "name": "Детейлинг-мойка", "price": 7000 },
+      { "id": "body-clean", "name": "Химчистка кузова", "price": 8000 },
+      { "id": "ceramic", "name": "Керамика", "price": null },
+      { "id": "headlights", "name": "Полировка фар", "price": null }
+    ]
+  },
+  {
+    "id": "engine",
+    "title": "Двигатель и стёкла",
+    "items": [
+      { "id": "engine-wash", "name": "Диэлектрическая мойка двигателя", "price": 6000 },
+      { "id": "tint", "name": "Тонировка", "price": 3000 }
+    ]
+  },
+  {
+    "id": "film",
+    "title": "Бронеплёнка",
+    "items": [
+      { "id": "full", "name": "Зоны риска целиком", "price": 95000, "includes": ["hood", "bumper", "fender", "mirror", "pillar"] },
+      { "id": "bumper", "name": "Бампер", "price": 25000 },
+      { "id": "roof", "name": "Крыша в чёрный глянец", "price": 22000 },
+      { "id": "hood", "name": "Капот", "price": 20000 },
+      { "id": "fender", "name": "Крыло", "price": 12000 },
+      { "id": "door", "name": "Дверь", "price": 12000 },
+      { "id": "strip", "name": "Полоса на крышу", "price": 8000 },
+      { "id": "sills", "name": "Внутренние пороги ×4", "price": 8000 },
+      { "id": "mirror", "name": "Зеркало", "price": 5000 },
+      { "id": "pillar", "name": "Стойка лобового", "price": 2000 },
+      { "id": "trunk", "name": "Погрузочная зона багажника", "price": 2000 }
+    ]
+  },
+  {
+    "id": "training",
+    "title": "",
+    "items": [
+      { "id": "training", "name": "Обучение", "price": null }
+    ]
+  }
+]
