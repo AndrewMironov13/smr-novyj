@@ -4,6 +4,7 @@
   --big: 100vh;   /* экран, когда они спрятались */
   --bar: calc(var(--big) - var(--small));
   --k: 1.15;
+  --mast: calc(max(2.76svh, env(safe-area-inset-top)) * 2 + max(44px, 2.75vw));
   --wide: max(calc(var(--big) * .5625), min(50vw, calc(var(--big) * .74))); /* ширина кадра на компьютере */
 }
 @supports (height: 100svh) {
@@ -11,9 +12,13 @@
 }
 #film { position: relative; height: calc(var(--film) * var(--k) + var(--big)); overflow-anchor: none }
 .anchor { position: absolute; left: 0 }
-.screen, .mast-shell { position: sticky; top: 0; height: var(--big); isolation: isolate }
+.screen { position: sticky; top: 0; height: var(--big); isolation: isolate }
 .screen { overflow: hidden; background: var(--bg) }
-.mast-shell { z-index: 5; margin-bottom: calc(-1 * var(--big)); pointer-events: none }
+/* Шапка на всём сайте. Над фильмом прозрачная, ниже стоит на чёрном */
+.mast-shell { position: fixed; z-index: 6; inset: 0 0 auto; height: 0; pointer-events: none; transition: transform .25s }
+.mast-shell::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--mast); background: var(--bg); box-shadow: 0 1px #ffffff1f; opacity: 0; transition: opacity .15s }
+.solid.mast-shell::before { opacity: 1 }
+.away.mast-shell:not(:has(:focus-visible)) { transform: translateY(-120px) }
 .mast {
   position: absolute;
   top: max(2.76svh, env(safe-area-inset-top));
@@ -127,6 +132,7 @@
   .rating:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px }
 }
 @media (max-width: 1180px), (max-aspect-ratio: 4/5), (max-height: 500px) {
+  .story { --mast: calc(max(9px, env(safe-area-inset-top)) + 53px) }
   .mast { gap: 8px; top: max(9px, env(safe-area-inset-top)) }
   .call, .menu-toggle { display: flex; border-radius: 12px; background: rgb(8 10 14 / .62) }
   .call { margin-left: auto }

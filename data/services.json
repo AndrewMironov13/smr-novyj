@@ -1,54 +1,77 @@
 [
   {
-    "id": "interior",
-    "title": "Салон",
-    "items": [
-      { "id": "clean", "name": "Химчистка с разбором сидений и багажника", "price": 16000 },
-      { "id": "wheel", "name": "Перетяжка руля", "price": 25000 }
-    ]
-  },
-  {
-    "id": "body",
-    "title": "Кузов",
-    "items": [
-      { "id": "wrap", "name": "Полная оклейка в цвет", "price": null },
-      { "id": "polish", "name": "Восстановительная полировка", "price": 35000 },
-      { "id": "wash", "name": "Детейлинг-мойка", "price": 7000 },
-      { "id": "body-clean", "name": "Химчистка кузова", "price": 8000 },
-      { "id": "ceramic", "name": "Керамика", "price": null },
-      { "id": "headlights", "name": "Полировка фар", "price": null }
-    ]
-  },
-  {
-    "id": "engine",
-    "title": "Двигатель и стёкла",
-    "items": [
-      { "id": "engine-wash", "name": "Диэлектрическая мойка двигателя", "price": 6000 },
-      { "id": "tint", "name": "Тонировка", "price": 3000 }
-    ]
-  },
-  {
-    "id": "film",
-    "title": "Бронеплёнка",
+    "id": "film", "title": "Бронеплёнка", "from": "от 2 000 ₽",
     "items": [
       { "id": "full", "name": "Зоны риска целиком", "price": 95000, "includes": ["hood", "bumper", "fender", "mirror", "pillar"] },
-      { "id": "bumper", "name": "Бампер", "price": 25000 },
-      { "id": "roof", "name": "Крыша в чёрный глянец", "price": 22000 },
       { "id": "hood", "name": "Капот", "price": 20000 },
+      { "id": "bumper", "name": "Бампер", "price": 25000 },
       { "id": "fender", "name": "Крыло", "price": 12000 },
       { "id": "door", "name": "Дверь", "price": 12000 },
-      { "id": "strip", "name": "Полоса на крышу", "price": 8000 },
-      { "id": "sills", "name": "Внутренние пороги ×4", "price": 8000 },
       { "id": "mirror", "name": "Зеркало", "price": 5000 },
       { "id": "pillar", "name": "Стойка лобового", "price": 2000 },
-      { "id": "trunk", "name": "Погрузочная зона багажника", "price": 2000 }
+      { "id": "strip", "name": "Полоса на крышу", "price": 8000 },
+      { "id": "sills", "name": "Пороги внутри ×4", "order": "Внутренние пороги ×4", "price": 8000 },
+      { "id": "trunk", "name": "Порог багажника", "order": "Погрузочная зона багажника", "price": 2000 }
     ]
   },
   {
-    "id": "training",
-    "title": "",
+    "id": "wrap", "title": "Оклейка в цвет", "from": "от 22 000 ₽", "photo": "krysha", "alt": "Крыша белой машины под чёрной глянцевой плёнкой", "at": "50% 38%",
+    "link": ["#wrap", "Примерить цвет на BMW"],
     "items": [
-      { "id": "training", "name": "Обучение", "price": null }
+      { "id": "wrap", "name": "Полная оклейка в цвет", "price": null },
+      { "id": "roof", "name": "Крыша в чёрный глянец", "price": 22000 }
+    ]
+  },
+  {
+    "id": "polish", "title": "Полировка", "from": "от 16 000 ₽", "photo": "polirovka", "alt": "Чёрный капот после полировки, в нём отражаются лампы студии", "at": "50% 42%",
+    "items": [
+      { "id": "polish", "name": "Полировка", "price": 16000, "hidden": true, "one": "polish" },
+      { "id": "polish-1", "name": "Лайт", "note": "Один этап", "order": "Полировка лайт", "price": 16000, "one": "polish" },
+      { "id": "polish-2", "name": "Стандарт", "note": "Два этапа", "order": "Полировка стандарт", "price": 25000, "one": "polish" },
+      { "id": "polish-3", "name": "Восстановительная", "note": "Три этапа, убираем до 95% царапин", "order": "Восстановительная полировка", "price": 35000, "one": "polish" },
+      { "id": "ceramic", "name": "Керамика", "price": null }
+    ]
+  },
+  {
+    "id": "interior", "title": "Салон", "from": "от 16 000 ₽", "photo": "salon", "alt": "Салон BMW с рыжими сиденьями после химчистки", "at": "50% 62%",
+    "items": [
+      { "id": "clean", "name": "Химчистка", "note": "С разбором сидений и багажника", "order": "Химчистка с разбором сидений и багажника", "price": 16000 },
+      { "id": "wheel", "name": "Перетяжка руля", "price": 25000 },
+      { "id": "retrim", "name": "Перешив салона", "price": null }
+    ]
+  },
+  {
+    "id": "wash", "title": "Мойка", "from": "от 6 000 ₽", "photo": "pena", "alt": "Чёрная машина в пене в студии SMR", "at": "50% 58%",
+    "pair": ["do", "posle", "Двигатель до мойки", "Двигатель после мойки"],
+    "items": [
+      { "id": "wash", "name": "Детейлинг-мойка", "price": 7000 },
+      { "id": "body-clean", "name": "Химчистка кузова", "price": 8000 },
+      { "id": "engine-wash", "name": "Мойка двигателя", "note": "Диэлектрическим составом", "order": "Диэлектрическая мойка двигателя", "price": 6000 }
+    ]
+  },
+  {
+    "id": "glass", "title": "Стёкла и фары", "from": "от 3 000 ₽", "photo": "steklo", "alt": "Чёрный внедорожник с тонированными стёклами", "at": "50% 46%",
+    "items": [
+      { "id": "tint", "name": "Тонировка", "price": 3000, "least": true },
+      { "id": "headlights", "name": "Полировка фар", "price": null },
+      { "id": "chip-glass", "name": "Ремонт сколов на лобовом", "price": null }
+    ]
+  },
+  {
+    "id": "body", "title": "Кузовной ремонт", "from": "", "photo": "kuzov", "alt": "Красный Dodge со снятым бампером в студии", "at": "50% 60%",
+    "items": [
+      { "id": "pdr", "name": "Удаление вмятин без покраски", "note": "Выправляем металл, заводская краска остаётся", "price": null },
+      { "id": "chips", "name": "Реставрация сколов", "order": "Реставрация сколов на кузове", "price": null },
+      { "id": "paint", "name": "Покраска", "price": null }
+    ]
+  },
+  {
+    "id": "training", "title": "Обучение",
+    "items": [
+      { "id": "school", "name": "Обучение", "price": null, "hidden": true },
+      { "id": "training", "name": "Мастер детейлер", "note": "Полировка, химчистка, мойка, составы", "order": "Обучение, мастер детейлер", "price": null },
+      { "id": "training-film", "name": "Оклейка авто", "order": "Обучение, оклейка авто", "price": null },
+      { "id": "training-glass", "name": "Шлифовка стёкол", "order": "Обучение, шлифовка стёкол", "price": null }
     ]
   }
 ]

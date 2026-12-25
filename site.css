@@ -61,6 +61,7 @@ h1, h2, .score b {
 }
 h3 { font-size: clamp(24px, 2.1vw, 34px); font-weight: 600; line-height: 1.16; letter-spacing: -.018em }
 strong, b { font-weight: 600 }
+.nb { white-space: nowrap }
 .skip { position: fixed; top: -150px; z-index: 20; background: white; color: var(--ink); padding: 14px }
 .skip:focus { top: 0 }
 .brand { display: inline-flex; gap: 13px; align-items: center; min-height: 44px }
@@ -85,41 +86,56 @@ strong, b { font-weight: 600 }
 .btn:disabled { cursor: wait; opacity: .7 }
 .wrap { width: min(1380px, 100% - var(--pad) * 2); margin: 0 auto }
 .section { padding-block: var(--gap) }
-.price-intro, .price-foot, .review-heading {
-  display: flex;
-  gap: 24px;
-  align-items: flex-end;
-  justify-content: space-between;
-}
-.price-intro { margin-bottom: 76px }
+.out { display: inline-block; margin-left: 7px; vertical-align: -1px; flex: none }
+
+.privacy header a, footer a { display: inline-flex; align-items: center; min-height: 44px }
+
+/* Услуги. Компьютер: слева названия, справа выбранный раздел. Телефон: фото с названием, цены раскрываются под ним */
+.price-intro, .review-heading, .works-head { display: flex; gap: 24px; align-items: flex-end; justify-content: space-between }
+.price-intro { margin-bottom: 56px }
 .price-intro p { width: 20em; color: var(--muted); text-wrap: balance }
-.group, .booking { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 3vw }
-.group + .group { margin-top: 60px }
-.group h3 { margin-top: 16px }
-.group a, .add, .privacy header a, footer a {
-  display: inline-flex;
+.chapters { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(0, 2.15fr); grid-template-rows: repeat(7, auto) 1fr; column-gap: 4vw }
+.chapter { display: contents }
+.chapter h3 { grid-column: 1; line-height: 1 }
+.head {
+  width: 100%;
+  min-height: 70px;
+  display: flex;
   align-items: center;
-  min-height: 44px;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  color: #8b8f9a;
+  letter-spacing: 0;
+  transition: color .18s;
 }
-.group a, .add { color: var(--muted); font-size: 16px }
+.chapter-body .head { border-bottom: 1px solid var(--line) }
+.name { font-size: clamp(23px, 2vw, 30px); font-weight: 800; font-variation-settings: "slnt" -12; letter-spacing: -.02em; line-height: 1.05; white-space: nowrap }
+.from { font-size: 15px; font-weight: 400; line-height: 1.2; white-space: nowrap }
+.chapter.open .head { color: #fff }
+.box { grid-column: 2; grid-row: 1 / span 8; opacity: 0; visibility: hidden; transition: opacity .25s }
+.open .box { opacity: 1; visibility: visible }
+.in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3vw; align-items: start }
+.shot { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius) }
 .service {
   width: 100%;
-  min-height: 72px;
+  min-height: 74px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 24px;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) auto 20px;
+  gap: 16px;
   align-items: center;
-  padding: 16px 4px;
-  border-top: 1px solid var(--line);
-  font-size: clamp(18px, 1.45vw, 23px);
-  line-height: 1.32;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.3;
   transition: background-color .18s;
 }
-.service:last-child { border-bottom: 1px solid var(--line) }
-.service strong { text-align: right; white-space: nowrap; font-size: .94em; font-weight: 500 }
-.service[data-price=""] strong { color: var(--muted); font-size: .85em; font-weight: 400 }
-.service i, #selected i { position: relative; display: block; width: 20px; height: 20px }
-.service i::before, .service i::after, #selected i::before, #selected i::after {
+.rows .service:first-child { border-top: 1px solid var(--line) }
+.service small { display: block; margin-top: 3px; color: var(--muted); font-size: 15px; line-height: 1.35 }
+.service strong { text-align: right; white-space: nowrap; font-weight: 600 }
+.service .ask { color: var(--muted); font-size: 15px; font-weight: 400 }
+:is(.service, .head) i, #selected i { position: relative; display: block; width: 20px; height: 20px; flex: none }
+:is(.service, .head) i::before, :is(.service, .head) i::after, #selected i::before, #selected i::after {
   content: "";
   position: absolute;
   width: 18px;
@@ -127,41 +143,98 @@ strong, b { font-weight: 600 }
   left: 1px;
   top: 9px;
   background: currentColor;
-  transform-origin: center;
+  transition: transform .2s;
 }
-.service i::after, #selected i::after { transform: rotate(90deg) }
-.service[aria-pressed="true"] { background: #ffffff13 }
-.service[aria-pressed="true"] i::after { transform: translate(-5px, 2px) rotate(45deg); width: 9px; left: 6px }
-.service[aria-pressed="true"] i::before { transform: translate(3px, -1px) rotate(-48deg) }
-.price-foot { margin-top: 48px; align-items: center }
-.price-foot p, figcaption, .contact p, .fields label > span { color: var(--muted) }
-.count:not(:empty)::before { content: " · " }
+:is(.service, .head) i::after, #selected i::after { transform: rotate(90deg) }
+.service[aria-pressed="true"] i::after { transform: translate(-6px, 3px) rotate(45deg) scaleX(.5) }
+.service[aria-pressed="true"] i::before { transform: translate(2px, 0) rotate(-48deg) scaleX(.95) }
+.service[aria-pressed="true"] { box-shadow: inset 0 -1px #fff; border-color: #fff }
+.rows .add { margin-top: 10px }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px }
+.pair img { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 10px }
+.pair figcaption { margin-top: 8px; font-size: 14px }
 
-#reviews { border-top: 1px solid var(--line) }
+.chapter .head :is(img, i) { display: none }
+/* Зоны бронеплёнки на машине. Голубой контур тот же, что у листов плёнки в фильме */
+.chapter-film .in { display: block }
+.car { position: relative; -webkit-tap-highlight-color: transparent }
+.car svg { width: 100%; height: auto; border-radius: var(--radius); overflow: hidden }
+.car::after { content: ""; position: absolute; inset: 72% 0 0; border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(#07080b00, #07080bb3); pointer-events: none }
+.shade { fill: #05060a; opacity: 0; transition: opacity .3s; pointer-events: none }
+.chosen .shade { opacity: .56 }
+.zone { cursor: pointer }
+.zone image { opacity: 0; transition: opacity .3s; pointer-events: none }
+.zone path { fill: transparent; stroke: #ffffff70; stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke .2s, fill .2s; pointer-events: all }
+.chosen .zone path { stroke: #ffffff4d }
+.zone.on image { opacity: 1 }
+.zone.on path { stroke: #8be4f5; stroke-width: 2px; fill: #8be4f51a }
+.sum { position: absolute; z-index: 1; left: 24px; bottom: 18px; display: flex; align-items: baseline; gap: 12px; pointer-events: none; font-size: 16px; color: #e6e8ee; text-shadow: 0 1px 8px #000 }
+.sum b { font-size: clamp(30px, 2.9vw, 44px); font-weight: 800; font-variation-settings: "slnt" -12; letter-spacing: -.02em; line-height: 1; color: #fff; white-space: nowrap }
+.cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px }
+.cell { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 58px; padding: 8px 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); font-size: 17px; line-height: 1.2; transition: box-shadow .18s, background-color .18s }
+.cell:first-child { grid-column: 1 / -1 }
+.cell strong { font-weight: 500; font-size: 15px; color: var(--muted); white-space: nowrap }
+.cell[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #8be4f5; background: #8be4f51a }
+.cell[aria-pressed="true"] strong { color: #fff }
+.price-foot { grid-column: 1; grid-row: 8; align-self: end; display: grid; gap: 18px; justify-items: start }
+.price-foot .btn { width: 100% }
+.price-foot p, figcaption, .contact p, .fields label > span { color: var(--muted) }
+.count:not(:empty)::before { content: "·"; margin: 0 .4em }
+
+/* Работы */
+#works { padding-top: 0 }
+.arrows { display: flex; gap: 8px }
+.arrows button { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line) }
+.strip {
+  --edge: max(var(--pad), (100% - 1380px) / 2);
+  display: flex;
+  gap: 12px;
+  margin-top: 40px;
+  padding-inline: var(--edge);
+  scroll-padding-inline: var(--edge);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar { display: none }
+.strip figure { flex: none; scroll-snap-align: start }
+.strip img { width: auto; height: clamp(380px, 38vw, 540px); aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius) }
+.strip figcaption { width: 0; min-width: 100%; margin-top: 12px; font-size: 16px; text-wrap: balance }
+
+/* Обучение */
+.school { display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: #0c0d11 }
+.school > img { width: 100%; height: 100%; min-height: 620px; max-height: 860px; object-fit: cover; object-position: 50% 60% }
+.school-text { padding: 72px var(--pad) 72px 5vw; max-width: 720px }
+.school-text p { max-width: 27em; margin: 24px 0 28px; color: #d3d5de; text-wrap: pretty }
+.school-text .service:first-of-type { border-top: 1px solid var(--line) }
+.school-text .btn { margin-top: 28px }
+
 .review-heading { align-items: center }
 .score { display: inline-flex; align-items: center; gap: 20px }
-.score b { font-size: clamp(64px, 8.2vw, 124px); letter-spacing: -.055em }
+.score b { font-size: clamp(64px, 7vw, 104px); letter-spacing: -.055em }
 .score span { font-size: 17px; line-height: 1.6 }
 .score u, .privacy main a, .consent a { text-decoration: underline; text-underline-offset: .21em; text-decoration-color: #ffffff6e }
-.quotes { margin-top: 72px; column-count: 2; column-gap: 7vw }
-.quotes figure { display: inline-block; vertical-align: top; width: 100%; padding: 36px 0; border-top: 1px solid var(--line); break-inside: avoid }
-blockquote { font-size: clamp(22px, 1.9vw, 31px); line-height: 1.3; letter-spacing: -.015em; text-wrap: pretty }
-figcaption { margin-top: 22px; font-size: 16px }
-figcaption span { display: inline-block; margin-left: 12px; color: #999fab }
+.quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 4vw; margin-top: 56px }
+.quotes figure { display: flex; flex-direction: column; padding-top: 24px; border-top: 1px solid var(--line) }
+blockquote { font-size: clamp(19px, 1.5vw, 23px); line-height: 1.36; letter-spacing: -.01em; text-wrap: pretty }
+.quotes figcaption { margin-top: auto; padding-top: 20px; font-size: 16px }
+figcaption span { display: inline-block; margin-left: 10px; color: #999fab }
 
-.booking { grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: 8vw; align-items: start }
-.contact p { max-width: 22em; margin: 26px 0 44px; text-wrap: pretty }
-.phone { display: inline-flex; align-items: center; min-height: 44px; font-size: clamp(24px, 2.3vw, 36px); font-weight: 500; white-space: nowrap }
-address { margin-top: 34px; font-style: normal; line-height: 1.6 }
-.contact .add { margin-top: 4px }
-.channels { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px }
-.channels:empty { display: none }
+.booking { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: 7vw; align-items: stretch; padding-top: 0 }
+.lead-in { margin: 18px 0 34px; color: var(--muted) }
+.contact { position: relative; min-height: 620px }
+.contact > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; border-radius: var(--radius) }
+.contact::after { content: ""; position: absolute; inset: 40% 0 0; border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(#07080b00, #07080be6 62%) }
+.where { position: absolute; z-index: 1; inset: auto 32px 32px }
+.phone { display: inline-flex; align-items: center; min-height: 44px; font-size: clamp(24px, 2.3vw, 36px); font-weight: 600; white-space: nowrap }
+address { margin-top: 10px; font-style: normal; line-height: 1.6 }
+.channels { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
 .channels .btn { font-size: 16px; padding: 0 20px; min-height: 48px }
 .order { margin-bottom: 30px }
-.order h3 { margin-bottom: 10px }
-.add { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line) }
+.order h3 { margin-bottom: 10px; font-size: 20px }
+.add { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 16px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line) }
 #selected button { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 48px; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line) }
-#selected i { transform: rotate(45deg); flex-shrink: 0 }
+#selected i { transform: rotate(45deg) }
 #selected .total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 14px 0; border-top: 1px solid var(--line) }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr)); gap: 18px }
 .fields label { font-size: 16px }
@@ -202,50 +275,87 @@ footer .brand img + img { height: 14px }
 @media (hover: hover) {
   .btn:hover { background-color: #dddfe5 }
   .ghost:hover { background-color: #27292f }
-  .service:hover { background: #ffffff0f }
-  .service[aria-pressed="true"]:hover { background: #ffffff1c }
-  .add:hover, .group a:hover, footer a:hover { color: white }
+  .head:hover, .add:hover, footer a:hover { color: white }
+  .service:hover { background: #ffffff0a }
+  .cell:hover, .arrows button:hover { background: #ffffff12 }
+  .cell[aria-pressed="true"]:hover { background: #8be4f52e }
+  .zone:not(.on):hover path { stroke: #fff; fill: #ffffff14 }
   .consent a:hover, .score:hover u { text-decoration-color: white }
 }
 @media (max-width: 960px) {
-  .group { display: block }
-  .group > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px }
-  .group h3 { margin-top: 0 }
-  .booking { grid-template-columns: minmax(0, 1fr); gap: 60px }
-  .contact p { margin: 20px 0 }
-  .quotes { column-gap: 5vw }
+  .chapters { display: block; margin-inline: calc(-1 * var(--pad)) }
+  .chapter { display: block }
+  .chapter + .chapter { margin-top: 3px }
+  .head { position: relative; height: 142px; align-items: flex-end; padding: 0 var(--pad) 18px; border: 0 !important; overflow: hidden; color: #fff; transition: height .32s cubic-bezier(.3,.7,.2,1) }
+  .chapter .head img { display: block; position: absolute; left: 0; top: 50%; width: 100%; height: 264px; transform: translateY(-50%); object-fit: cover }
+  .head::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#07080b1a, #07080b1a 20%, #07080bdb) }
+  .head > span, .head i { position: relative; z-index: 1 }
+  .chapter .head i { display: block; position: absolute; right: var(--pad); bottom: 22px }
+  .name { font-size: clamp(27px, 8.2vw, 44px) }
+  .chapter:not(.chapter-film) .head { flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 7px }
+  .from { color: #e6e8ee }
+  .chapter-film .from { padding-bottom: 4px }
+  .open .head { height: 264px }
+  .open .head i::after { transform: none }
+  .box, .open .box { opacity: 1; visibility: visible }
+  .box { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s cubic-bezier(.3,.7,.2,1), visibility .32s; visibility: hidden }
+  .open .box { grid-template-rows: 1fr }
+  .in { display: block; min-height: 0; overflow: hidden; padding: 0 var(--pad) }
+  .shot { display: none }
+  .rows { padding-bottom: 30px }
+  .rows .service:first-child { border-top: 0 }
+
+  .chapter-film .head, .chapter-film.open .head { height: auto; min-height: 0; padding-bottom: 12px; cursor: default }
+  .chapter-film .head::after, .chapter.chapter-film .head i { display: none }
+  .chapter-film .in { padding: 0; overflow: visible }
+  .chapter-film { padding-bottom: 30px }
+  .car svg, .car::after { border-radius: 0 }
+  .sum { left: var(--pad); bottom: 12px }
+  .cells { padding: 0 var(--pad) }
+  .price-foot { padding: 28px var(--pad) 0 }
+
+  .school { display: block; background: none }
+  .school > img { min-height: 0; max-height: none; height: auto; aspect-ratio: 1 / 1; object-position: 50% 70%; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent) }
+  .school-text { position: relative; margin-top: -74px; padding: 0 var(--pad); max-width: none }
+  .quotes { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .booking { grid-template-columns: minmax(0, 1fr); gap: 56px }
+  .contact { margin-inline: calc(-1 * var(--pad)); min-height: 0; height: min(130vw, 640px) }
+  .contact > img, .contact::after { border-radius: 0 }
+  .where { inset: auto var(--pad) 28px }
 }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  :root { --pad: clamp(16px, 5vw, 52px); --gap: 72px }
+  :root { --pad: clamp(16px, 5vw, 52px); --gap: 76px }
   body { font-size: clamp(16px, 4.3vw, 18px) }
   h1, h2 { font-size: clamp(36px, 11vw, 64px) }
   .btn { min-height: 52px; padding: 0 20px; font-size: 16px }
   .brand { gap: 8px }
   .brand img { height: 34px }
   .brand img + img { height: 13px }
-  .price-intro, .price-foot { flex-direction: column; align-items: flex-start; gap: 18px }
-  .price-intro { margin-bottom: 40px }
+  .price-intro { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 34px }
   .price-intro p { width: auto; max-width: 22em }
-  .group + .group { margin-top: 40px }
-  .group > div:first-child { margin-bottom: 16px }
-  .service { min-height: 64px; gap: 12px; padding: 14px 0; grid-template-columns: minmax(0, 1fr) auto 20px; font-size: clamp(16px, 3vw, 20px) }
-  .price-foot { margin-top: 30px }
-  .price-foot .btn { width: 100% }
-  .review-heading { flex-wrap: wrap }
+  .cells { grid-template-columns: 1fr 1fr }
+  .cell { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-height: 66px; padding: 10px 14px; font-size: 16px }
+  .cell:is(:first-child, :last-child) { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; min-height: 56px }
+  .service { min-height: 68px; gap: 12px; font-size: clamp(16px, 4.3vw, 19px) }
+  .service small { font-size: 14px }
+  .arrows { display: none }
+  .strip { margin-top: 24px; gap: 8px; scroll-snap-type: x mandatory }
+  .strip img { height: 100vw; max-height: 560px }
+  .strip figcaption { font-size: 15px }
+  .school-text p { margin: 16px 0 14px }
+  .school-text .btn { width: 100%; margin-top: 24px }
+  .review-heading { flex-wrap: wrap; gap: 6px 24px }
   .score { gap: 14px }
-  .score b { font-size: 74px }
-  .score span { font-size: 16px }
-  .quotes { margin-top: 32px; column-count: 1 }
-  .quotes figure { padding: 28px 0 }
-  .quotes figure:last-child { padding-bottom: 0 }
-  blockquote { font-size: clamp(20px, 4vw, 26px) }
-  figcaption { margin-top: 16px; font-size: 15px }
+  .score b { font-size: 60px }
+  .score span { font-size: 15px }
+  .quotes { display: flex; gap: 8px; margin: 26px calc(-1 * var(--pad)) 0; padding-inline: var(--pad); scroll-padding-inline: var(--pad); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none }
+  .quotes::-webkit-scrollbar { display: none }
+  .quotes figure { flex: none; width: min(80vw, 400px); padding: 22px 20px; border: 0; border-radius: var(--radius); background: #111318; scroll-snap-align: start }
+  blockquote { font-size: 19px }
+  .quotes figcaption { font-size: 15px }
 
-  .booking { gap: 42px }
-  .contact p { margin: 16px 0 }
-  .phone { font-size: clamp(25px, 6vw, 36px) }
-  .channels { margin-top: 12px }
-  address { margin-top: 24px }
+  .lead-in { margin: 12px 0 26px }
+  .phone { font-size: clamp(26px, 7.6vw, 40px) }
   .order { margin-bottom: 22px }
   .consent { gap: 12px; font-size: 14px }
   .consent a { padding: 10px 0 }
@@ -256,11 +366,14 @@ footer .brand img + img { height: 14px }
   .dock .btn { flex: 1 1 50%; min-width: 0; padding: 0 4px }
   .privacy header { font-size: 14px; padding-top: 12px }
 }
+/* Здесь внизу всегда стоит панель с такой же кнопкой */
+@media (max-aspect-ratio: 4/5) { .price-foot .btn { display: none } }
 @media (max-width: 380px) {
   .dock .btn { font-size: 14px; min-height: 46px }
-  .service { gap: 8px; font-size: 15px }
-  .group a { font-size: 13px }
-  .group h3 { font-size: 21px }
+  .service { gap: 8px }
+  .cell { padding: 10px }
   .brand img + img { height: 11px }
-
+}
+@media (prefers-reduced-motion: reduce) {
+  .head, .box, .shade, .zone image { transition: none !important }
 }

@@ -40,61 +40,67 @@ const utm = campaign(), reach = goals(), film = setupFilm()
 const form = $('#lead'), { phone, consent, website } = form.elements
 const submit = form.querySelector('[type=submit]')
 const failure = $('.failure'), success = $('.success'), list = $('#selected')
-const buttons = all('button[data-id]'), counters = all('.count')
-const services = new Map()
+const buttons = all('button[data-id]'), zones = all('.zone'), counters = all('.count'), sum = $('.sum'), car = $('.car')
+const services = new Map(JSON.parse($('#services').textContent).map(item => [item.id, item]))
 const selected = new Set()
 let wrapColor = null, tintLevel = null
 const colorNames = { grey: 'Серый сатин', emerald: 'Изумруд', chameleon: 'Хамелеон', blue: 'Синий' }
-const included = $('.service[data-id="full"]').dataset.includes?.split(' ') || []
-for (const row of all('.service')) {
-  const { id, price, group } = row.dataset
-  services.set(id, { name: row.firstElementChild.textContent, price: Number(price), group })
-}
+const included = services.get('full').includes
 
 function showForm() {
   success.hidden = true
   form.hidden = false
 }
 
+const node = (tag, text) => Object.assign(document.createElement(tag), { textContent: text })
+const plural = n => n % 10 === 1 && n % 100 !== 11 ? 'деталь' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? 'детали' : 'деталей'
+
 function update() {
-  let sum = 0
-  for (const button of buttons) {
-    button.setAttribute('aria-pressed', String(selected.has(button.dataset.id)))
-  }
+  for (const button of buttons) button.setAttribute('aria-pressed', String(selected.has(button.dataset.id)))
+  const film = [...selected].filter(id => services.get(id).group === 'film')
+  const total = film.reduce((all, id) => all + services.get(id).price, 0)
+  const lit = new Set(selected.has('full') ? [...film, ...included] : film)
+  for (const zone of zones) zone.classList.toggle('on', lit.has(zone.dataset.zone))
+  car.classList.toggle('chosen', zones.some(zone => lit.has(zone.dataset.zone)))
+  sum.replaceChildren(...film.length
+    ? [node('b', rubles(total)), node('span', selected.has('full') ? 'Зоны риска' + (film.length > 1 ? ` и ещё ${film.length - 1}` : '') : `${film.length} ${plural(film.length)}`)]
+    : [node('span', 'Нажмите на деталь')])
   list.replaceChildren()
   for (const id of selected) {
-    const item = services.get(id)
-    const row = document.createElement('button')
+    const item = services.get(id), row = document.createElement('button')
     let text = item.name
     if (id === 'wrap' && wrapColor) text += ' · ' + colorNames[wrapColor]
     if (id === 'tint' && tintLevel) text += ` · ${tintLevel}%`
-    if (item.group === 'film') {
-      sum += item.price
-      text += ' · ' + rubles(item.price)
-    }
+    if (item.group === 'film') text += ' · ' + rubles(item.price)
     row.type = 'button'
     row.dataset.remove = id
     row.setAttribute('aria-label', 'Убрать из заявки. ' + item.name)
     row.append(text, document.createElement('i'))
     list.append(row)
   }
-  if (sum) {
-    const line = document.createElement('div')
+  if (total) {
+    const line = node('div', '')
     line.className = 'total'
-    const amount = document.createElement('strong')
-    amount.textContent = rubles(sum)
-    line.append('Бронеплёнка', amount)
+    line.append('Бронеплёнка', node('strong', rubles(total)))
     list.append(line)
   }
   for (const counter of counters) counter.textContent = selected.size || ''
 }
 
 function choose(id, on = !selected.has(id), seen = false) {
-  if (!services.has(id) || submit.disabled) return
+  const item = services.get(id)
+  if (!item || submit.disabled) return
   showForm()
   if (on) {
     if (id === 'full') for (const part of included) selected.delete(part)
     if (included.includes(id)) selected.delete('full')
+    if (item.group === 'training') selected.delete('school')
+    // Виды полировки: в заявке остаётся один
+    if (item.one) {
+      const same = [...selected].find(other => services.get(other).one === item.one)
+      if (seen && same) return update()
+      selected.delete(same)
+    }
     // Цвет и плёнку берём с экрана, только если услугу выбрали прямо в фильме
     if (id === 'wrap') wrapColor = seen ? film.color : null
     if (id === 'tint') tintLevel = seen && film.tint < 100 ? film.tint : null
@@ -103,8 +109,31 @@ function choose(id, on = !selected.has(id), seen = false) {
   update()
 }
 
+// Разделы прайса: на телефоне раскрываются под фото, на компьютере переключаются слева
+const chapters = all('.chapter'), wide = matchMedia('(min-width: 961px)')
+function open(chapter, on) {
+  chapter.classList.toggle('open', on)
+  chapter.querySelector('.head').setAttribute('aria-expanded', String(on))
+}
+for (const chapter of chapters) chapter.querySelector('.head').addEventListener('click', () => {
+  if (wide.matches) for (const other of chapters) open(other, other === chapter)
+  else if (chapter !== chapters[0]) open(chapter, !chapter.classList.contains('open'))
+})
+wide.addEventListener('change', () => {
+  const keep = chapters.findLast(chapter => chapter.classList.contains('open'))
+  for (const chapter of chapters) open(chapter, chapter === keep || !wide.matches && chapter === chapters[0])
+})
+
+const strip = $('.strip')
+all('.arrows button').forEach((button, i) => button.addEventListener('click', () =>
+  strip.scrollBy({ left: (i ? 1 : -1) * strip.clientWidth * .6, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })))
+
 document.addEventListener('click', event => {
   if (event.target.closest('a[href="#request"]')) showForm()
+  const zone = event.target.closest('.zone')?.dataset.zone
+  if (zone) return choose(zone)
+  // «Узнать цену и даты»: курс могли не отметить, тогда в заявке будет просто обучение
+  if (event.target.closest('[data-learn]') && ![...selected].some(id => services.get(id).group === 'training')) choose('school', true)
   const target = event.target.closest('[data-id], [data-remove], [data-book]')
   if (!target) return
   if (target.dataset.remove) {
