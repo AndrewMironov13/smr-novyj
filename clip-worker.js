@@ -3,7 +3,11 @@
 const sent = new Map()   // номер кадра → 1 лёгкий, 2 полный
 const decoders = new Map()
 let clip = null, want = null, busy = false, expected = [], waiting = 0, drained
-let loading = 0, moved = false, timer, rate = 0   // rate: скорость связи, КБ в секунду
+let loading = 0, moved = false, timer, opened = 0
+let rate = 0, fresh = 0, mark = 0, heard = 0   // rate: скорость связи, КБ в секунду. Копим байты и раз в 250 мс уточняем
+let lag = 200, left = 0                         // сколько мс сервер думает над ответом и сколько байт ещё в пути
+const path = []                    // где был палец последние полторы секунды
+const WAIT = 2500   // мс на первом экране, после которых считаем, что человек остался
 const cost = { 1: .8, 2: 3 }   // мс на кадр времени, уточняется по ходу
 let pool = []
 let doubt = false, probe = 0, since = 0   // проверка связи, которую браузер назвал 2G
@@ -12,11 +16,13 @@ self.onmessage = ({ data }) => {
   if (data.type === 'open') {
     clip = { count: data.count, sources: data.sources.sort((a, b) => b.quality - a.quality) }
     doubt = data.doubt
+    opened = performance.now()
     for (const source of clip.sources) for (const part of source.parts) Object.assign(part, { state: 0, loaded: 0, tries: 0, after: 0 })
     feed()
   } else if (data.type === 'want') {
     want = data
-    moved ||= data.at > 3
+    moved ||= data.moved || data.at > 3
+    path.push([performance.now(), data.at])
     for (const i of sent.keys()) if (!inside(i)) sent.delete(i)
     feed()
     pump()
@@ -26,21 +32,39 @@ self.onmessage = ({ data }) => {
   }
 }
 
-// Что качать дальше. Лёгкая копия впереди всегда, полная только рядом с пальцем.
-// Пока человек не начал листать, берём одно начало: половина посетителей дальше не пойдёт
+// Скорость пальца, кадров в мс: средняя за полторы секунды, взмахи и паузы вместе
+function pace(now) {
+  while (path.length > 1 && now - path[1][0] > 1500) path.shift()
+  return path.length ? (want.at - path[0][1]) / Math.max(300, Math.min(1500, now - path[0][0])) : 0
+}
+
+// Куски едут по одному, так ближний приезжает раньше. Следующий просим, когда прошлый почти доехал:
+// пока сервер думает, связь не простаивает
+const room = () => !loading || loading < 4 && (rate ? left < rate * (lag + 100) : loading < 2)
+
+// Что качать дальше. Лёгкая копия впереди всегда, полная рядом с пальцем и только та, что успеет к нему.
+// Кто открыл и сразу ушёл, скачает одно начало. Кто задержался или листает, получает запас вперёд
 function feed() {
+  const at = want?.at ?? 0, now = performance.now(), run = want ? pace(now) : 0
+  const stay = moved || now - opened > WAIT
   // На слабой связи полная копия ждёт, пока лёгкая не уйдёт далеко вперёд
-  const at = want?.at ?? 0, now = performance.now(), later = rate && rate < 400 ? 160 : 40
-  while (clip && loading < 3) {
-    let best, least = Infinity, soon = Infinity
+  const later = !rate ? 40 : rate < 400 ? 160 : rate < 1500 ? 80 : 40
+  while (clip && room()) {
+    let best, least = Infinity, soon = stay ? Infinity : WAIT - (now - opened)
     for (const source of clip.sources) source.parts.forEach((part, n) => {
       if (part.state) return
-      const from = n * source.per * source.step, to = from + source.per * source.step
+      const span = source.per * source.step, from = n * span, to = from + span
       const ahead = Math.max(0, from - at), behind = Math.max(0, at - to + 1)
       const far = want?.reverse ? behind + ahead * 2 : ahead + behind * 2, light = source.quality === 1
-      if (far > (light ? moved ? Infinity : 700 : moved ? 340 : 150)) return
+      if (far > (light ? stay ? Infinity : 700 : moved ? 1000 : stay ? 480 : 150)) return
       if (part.after > now) { soon = Math.min(soon, part.after - now); return }
-      const price = light ? far * .25 : later + far
+      let price = light ? far * .25 : later + far
+      // Полный кусок, который палец проедет раньше, чем он приедет, только занимает связь: он в конец очереди
+      if (!light && rate && Math.abs(run) > .004) {
+        const gap = run > 0 ? from - at : at - to, ride = span / Math.abs(run)
+        const trip = lag + (left + part.size) / rate
+        if (gap / Math.abs(run) < Math.max(100, (trip - ride) * .7)) price += 5000
+      }
       if (price < least) { least = price; best = part }
     })
     if (!best) {
@@ -60,15 +84,31 @@ function check(bytes) {
   if (probe / (performance.now() - since) < 60) fail('слабая связь')
 }
 
+function meter(bytes) {
+  const now = performance.now()
+  if (now - heard > 100) mark += now - Math.max(heard, mark)   // ждали ответа: это не скорость
+  heard = now
+  fresh += bytes
+  left -= bytes
+  if (now - mark >= 250) {
+    rate = rate ? rate + (fresh / (now - mark) - rate) * .3 : fresh / (now - mark)
+    mark = now
+    fresh = 0
+  }
+  if (room()) feed()
+}
+
 async function load(part) {
-  const from = performance.now()
   part.state = 1
-  loading++
+  if (!loading++) { mark = heard = performance.now(); fresh = 0 }
+  left += part.size
+  const asked = performance.now()
+  let received = 0
   try {
     const response = await fetch(part.url)
     if (!response.ok) throw new Error(part.url)
+    lag += (Math.min(1500, performance.now() - asked) - lag) * .3
     const bytes = new Uint8Array(part.size)
-    let received = 0
     part.loaded = 0
     part.offsets = null
     part.bytes = bytes
@@ -93,15 +133,15 @@ async function load(part) {
         const { done, value } = await reader.read()
         if (done) break
         push(value)
+        meter(value.length)
       }
-    } else push(new Uint8Array(await response.arrayBuffer()))
+    } else { push(new Uint8Array(await response.arrayBuffer())); meter(received) }
     if (received !== part.size || part.loaded !== part.offsets?.length - 1) throw new Error('Кусок оборвался ' + part.url)
     part.state = 2
-    const now = part.size / (performance.now() - from) * loading
-    rate = rate ? (rate + now) / 2 : now
   } catch {
     // Связь оборвалась: пробуем ещё, пока страница открыта, всё реже
     part.state = part.loaded = 0
+    left -= part.size - received
     part.after = performance.now() + Math.min(8000, 500 * 2 ** part.tries++)
   }
   loading--

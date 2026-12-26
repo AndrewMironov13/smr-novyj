@@ -46,7 +46,7 @@ export function createFlights({ clips, count, enabled, invalidate, change }) {
     } else if (data.type === 'fail') fail(data.error)
   }
 
-  function ask(at, reverse) {
+  function ask(at, reverse, moved) {
     const now = performance.now(), near = Math.round(at)
     const speed = Math.abs(at - last) / Math.max(8, now - lastAt)
     last = at
@@ -59,17 +59,17 @@ export function createFlights({ clips, count, enabled, invalidate, change }) {
       worker.postMessage({ type: 'free', buffers: spare }, spare)
       spare = []
     }
-    const key = near + ',' + reverse
-    if (key !== sent) worker.postMessage({ type: 'want', at: near, low, high, reverse, speed })
+    const key = near + ',' + reverse + ',' + moved
+    if (key !== sent) worker.postMessage({ type: 'want', at: near, low, high, reverse, speed, moved })
     sent = key
   }
 
   return {
     get alive() { return Boolean(worker) },
     // Кадры для этого момента: пустой объект, если кадр ещё в пути
-    pick(at, reverse) {
+    pick(at, reverse, moved = false) {
       if (!worker) return null
-      ask(at, reverse)
+      ask(at, reverse, moved)
       let a, b
       for (const i of frames.keys()) {
         if (i <= at && (a === undefined || i > a)) a = i

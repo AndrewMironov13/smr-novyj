@@ -127,7 +127,7 @@ export function setupFilm() {
     before = eye
     stat.at = at
     if (scrollY <= marks.end + height) {
-      const clip = flights.pick(at, reverse)
+      const clip = flights.pick(at, reverse, dawn > 0)
       if (flights.alive && (dawn < 1 || at < 1 && !clip?.a) && stage.has('temno') && stage.has('svetlo') && stage.has('map')) {
         stage.draw({ a: 'temno', b: 'svetlo', mode: 'light', t: dawn, fade: [1, 1] })
         if (stage.fresh) shine()
