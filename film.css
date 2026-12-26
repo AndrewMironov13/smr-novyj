@@ -95,10 +95,10 @@
 .captions { position: absolute; z-index: 2; left: var(--side); bottom: calc(var(--bar) + 9svh); width: min(46vw, 760px); height: 58px; pointer-events: none }
 .t { position: absolute; left: 0; right: 0; bottom: calc(100% + 34px); will-change: opacity, transform }
 .t + .t { opacity: 0; visibility: hidden }
-.story :is(h1, h2) { letter-spacing: -.025em; font-variation-settings: "slnt" -12; text-wrap: balance }
+.story :is(h1, h2) { text-wrap: balance }
 .story h1 { font-size: min(4.6vw, 10svh, 84px) }
 .story h1 span { display: block }
-.story h2 { font-size: min(5.6vw, 12svh, 96px) }
+.story h2 { font-size: min(5vw, 12svh, 84px) }
 .t p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-top: 18px; font-size: clamp(16px, 1.32vw, 22px); line-height: 1.35; color: #e0e2e9; text-wrap: balance }
 .t:first-child p { gap: .28em }
 .t strong { color: #fff; font-size: 1.3em; line-height: 1.05; white-space: nowrap }
@@ -190,8 +190,8 @@
   .captions { right: var(--side); width: auto; bottom: calc(var(--bar) + max(20px, env(safe-area-inset-bottom))); height: 54px }
   .captions > .btn { width: 100%; min-height: 54px; font-size: 17px }
   .t { bottom: calc(100% + 16px) }
-  .story h1 { font-size: clamp(30px, 9.6vw, 42px) }
-  .story h2 { font-size: clamp(34px, 11vw, 46px); white-space: nowrap }
+  .story h1 { font-size: clamp(30px, 10.2vw, 44px) }
+  .story h2 { font-size: clamp(30px, 9.6vw, 44px); white-space: nowrap }
   .t p { flex-wrap: nowrap; justify-content: space-between; margin-top: 10px; font-size: 16px }
   .t:first-child p { display: block }
   .t strong { font-size: 21px }
@@ -215,7 +215,7 @@
   .mast .brand img { height: 44px }
   .mast .brand img + img { height: 16px }
   .story h1 { font-size: 60px }
-  .story h2 { font-size: 68px }
+  .story h2 { font-size: min(9.3vw, 68px) }
   .t p { font-size: 21px; justify-content: flex-start }
   .row { max-width: 480px }
 }
