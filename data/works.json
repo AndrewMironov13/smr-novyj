@@ -1,9 +1,8 @@
 [
-  ["r-list", "Mercedes C-класса, плёнка ложится на капот"],
-  ["r-emka", "BMW M5"],
-  ["r-eklasse", "Mercedes E-класса"],
-  ["r-x5", "BMW X5"],
-  ["r-camry", "Toyota Camry"],
-  ["r-gelik", "Mercedes G-класса"],
-  ["r-cklasse", "Mercedes C-класса"]
+  ["r-list", "Mercedes C-класса", "Бронирование капота"],
+  ["r-cpolir", "Mercedes C-класса", "Полировка кузова"],
+  ["r-emka", "BMW M5", "Бронирование капота"],
+  ["r-camry", "Toyota Camry", "Крыша в чёрный глянец"],
+  ["r-lexus", "Lexus", "Химчистка с разбором салона"],
+  ["r-camry-polir", "Toyota Camry", "Полировка кузова"]
 ]

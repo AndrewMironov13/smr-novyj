@@ -200,6 +200,7 @@ strong, b { font-weight: 600 }
 .strip figure { flex: none; scroll-snap-align: start }
 .strip img { width: auto; height: clamp(380px, 38vw, 540px); aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius) }
 .strip figcaption { width: 0; min-width: 100%; margin-top: 12px; font-size: 16px; text-wrap: balance }
+.strip b { display: block; color: #fff; font-weight: 600 }
 
 /* Обучение */
 .school { display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: #0c0d11 }
@@ -322,6 +323,10 @@ footer .brand img + img { height: 14px }
   .contact { margin-inline: calc(-1 * var(--pad)); min-height: 0; height: min(130vw, 640px) }
   .contact > img, .contact::after { border-radius: 0 }
   .where { inset: auto var(--pad) 28px }
+  /* Мессенджеры и маршрут в один ряд, иначе на узком телефоне номер залезает на вывеску */
+  .channels { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 8px; max-width: 480px }
+  .channels .btn { padding: 0 4px; font-size: clamp(14px, 3.9vw, 16px) }
+  .channels .out { display: none }
 }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   :root { --pad: clamp(16px, 5vw, 52px); --gap: 76px }
