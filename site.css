@@ -35,7 +35,7 @@
   --ink: #0a0b0e;
   --muted: #b7bac4;
   --line: #ffffff2e;
-  --head: #ffffffd9;
+  --head: #fff;
   --pad: clamp(32px, 3.11vw, 72px);
   --gap: 120px;
   --radius: 14px;

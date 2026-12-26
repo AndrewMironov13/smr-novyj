@@ -2,7 +2,7 @@
 import { createStage } from './stage.js'
 import { createFlights } from './flight.js'
 import { createControls } from './controls.js'
-import { assetURL, clamp, portrait, serviceAt, smooth } from './story.js'
+import { DAWN, assetURL, clamp, portrait, serviceAt, smooth } from './story.js'
 
 const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
@@ -15,19 +15,20 @@ export function setupFilm() {
   const canvas = $('#stage'), glow = $('#glow'), images = all('.still'), titles = all('.t')
   const header = $('.mast'), shell = $('.mast-shell'), toggle = $('.menu-toggle'), links = all('#menu a'), dock = $('.dock'), book = $('.captions .btn')
   const prices = $('#prices'), training = $('#training'), reviews = $('#reviews'), request = $('#request')
-  const total = put.at(-1), narrow = matchMedia(portrait)
+  const total = put.at(-1) + DAWN, narrow = matchMedia(portrait)
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const ranges = titles.map(node => node.dataset.k.split(',').map(Number)), raised = titles.map(node => titles.indexOf($('#' + (node.dataset.lift || 'none'))))
   let queued = false, target = 0, first = 0, eye = 0, before = 0, last = 0, reverse = false, at = 0
-  let past = 0, k = 1, top = 0, height = 0, low = false, marks = {}, active, light, held = -1, front = 0
+  let past = 0, k = 1, top = 0, height = 0, low = false, marks = {}, active, light, held = 'temno', front = 0, dawn = 0, waiting = false
 
   // Для проверки: сколько раз экран обновился без нового кадра, пока лента двигалась
   const stat = window.stat = { shown: 0, missed: 0, at: 0 }
   const wake = () => { if (!queued) { queued = true; last = performance.now(); requestAnimationFrame(frame) } }
-  const stage = createStage(canvas, { lost: () => { controls.lost(); wake() } })
+  const stage = createStage(canvas, { lost: () => { controls.lost(); lamps(); wake() } })
   const flights = createFlights({ clips, count, enabled: stage.video, invalidate: wake, change: plain })
   const controls = createControls({ stage, shape, stop, wake, calm, jump, live: () => flights.alive })
   if (!flights.alive) plain()
+  lamps()
 
   // Фильма не будет: старый браузер или экономия трафика. Остаются неподвижные кадры
   function plain() {
@@ -35,8 +36,19 @@ export function setupFilm() {
     delete root.dataset.ready
   }
 
+  // Включение света: тёмный и светлый первый кадр и карта, какая лампа куда светит
+  function lamps() {
+    if (!flights.alive || !stage.video) return
+    waiting = true
+    Promise.all([['temno', 'temno'], ['svetlo', 'kadr-0'], ['map', 'karta-sveta']].map(([key, file]) =>
+      fetch(assetURL(`/img/film/${file}.webp`)).then(answer => answer.blob())
+        .then(blob => createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+        .then(image => { stage.store(key, { w: image.width, h: image.height, image }) })))
+      .catch(() => {}).then(() => { waiting = false; wake() })
+  }
+
   function jump(n) {
-    scrollTo({ top: top + put[n] * k, behavior: 'instant' })
+    scrollTo({ top: top + (put[n] + DAWN) * k, behavior: 'instant' })
     target = first = eye = before = clamp(scrollY - top, 0, total * k)
     wake()
   }
@@ -58,7 +70,7 @@ export function setupFilm() {
 
   // Прокрутка → номер кадра по карте: стоячие места короче
   function frameAt(y) {
-    const v = clamp(y / k, 0, total)
+    const v = clamp(y / k - DAWN, 0, total - DAWN)
     let a = 0, b = put.length - 1
     while (b - a > 1) { const m = (a + b) >> 1; put[m] <= v ? a = m : b = m }
     return Math.min(count - 1, a + (v - put[a]) / (put[b] - put[a]))
@@ -77,11 +89,11 @@ export function setupFilm() {
 
   // Ближайший неподвижный кадр: пока фильм не приехал или вместо него
   function still() {
-    const near = stills.reduce((best, n) => Math.abs(put[n] - put[Math.round(at)]) < Math.abs(put[best] - put[Math.round(at)]) ? n : best)
-    if (held === near || held < 0 && near === 0) return
+    const near = dawn < .5 ? 'temno' : stills.reduce((best, n) => Math.abs(put[n] - put[Math.round(at)]) < Math.abs(put[best] - put[Math.round(at)]) ? n : best)
+    if (held === near) return
     held = near
     const next = images[1 - front]
-    next.src = assetURL(`/img/film/kadr-${near}.webp`)
+    next.src = assetURL(`/img/film/${near === 'temno' ? near : 'kadr-' + near}.webp`)
     next.decode().then(() => {
       if (held !== near) return
       images[front].classList.remove('show')
@@ -109,12 +121,19 @@ export function setupFilm() {
     if (Math.abs(target - eye) < .15) first = eye = target
     if (Math.abs(eye - before) > .01) reverse = eye < before
     at = frameAt(eye)
+    // Свет загорается с самого начала прокрутки и к первому кадру горит весь
+    dawn = calm ? Number(eye / k > DAWN / 2) : clamp((eye / k - 12) / (DAWN - 30))
     const speed = Math.abs(eye - before), moving = speed > .3, band = .02 + .26 * Math.min(1, speed / 5)
     before = eye
     stat.at = at
     if (scrollY <= marks.end + height) {
       const clip = flights.pick(at, reverse)
-      if (clip?.a) {
+      if (flights.alive && (dawn < 1 || at < 1 && !clip?.a) && stage.has('temno') && stage.has('svetlo') && stage.has('map')) {
+        stage.draw({ a: 'temno', b: 'svetlo', mode: 'light', t: dawn, fade: [1, 1] })
+        if (stage.fresh) shine()
+        if (!root.dataset.ready) root.dataset.ready = '1'
+        stat.shown++
+      } else if (clip?.a && !(waiting && dawn < 1)) {        // лампы ещё едут: держим тёмную заставку, светлым кадром не мигаем
         // Чем тише едем, тем меньше смешиваем: в покое один чёткий кадр
         if (clip.b) clip.mix = smooth(clamp((clip.mix - .5 + band) / (2 * band)))
         stage.draw({ a: null, clip: { ...clip, alpha: 1, fade: 1 }, layers: controls.layers(at, clip, now, moving) })
@@ -181,7 +200,7 @@ export function setupFilm() {
   const wanted = Number(new URLSearchParams(location.search).get('k') ?? NaN)
   if (Number.isFinite(wanted)) jump(clamp(Math.round(wanted), 0, count - 1))
   first = eye = before = target = clamp(scrollY - top, 0, total * k)
-  window.film = { put, count, frameAt, get k() { return k }, get top() { return top } }
+  window.film = { put, count, frameAt, get k() { return k }, get top() { return top + DAWN * k }, get dawn() { return dawn } }
 
   return {
     // Услуга, которая сейчас на экране: её добавляет в заявку кнопка «Записаться»
