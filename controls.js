@@ -66,7 +66,7 @@ export function createControls({ stage, shape, stop, wake, jump, calm, live }) {
     // Что положить поверх кадра at. clip: кадр фильма под накладкой
     layers(at, clip, now, moved) {
       const out = []
-      if (at > 380 && at < 1000) load()
+      if (at > 380 && at < stop.ton + 61) load()
       if (waiting.length && !moved) { upload(); if (waiting.length) wake() }
       // Цвет: волна дошла до конца, фильм под ней тихо переставлен на этот цвет, накладка тает
       const here = Math.min(clamp((at - 521.5) / 2), clamp((720 - at) / 3))
@@ -92,7 +92,7 @@ export function createControls({ stage, shape, stop, wake, jump, calm, live }) {
       this.follow(at)
 
       // Тонировка: прозрачные стёкла поверх кадра с плёнкой 5 %. К нырку плёнка возвращается сама
-      const stay = Math.min(clamp((at - 931) / 6), 1 - smooth(clamp((at - stop.ton - .82) / .17)))
+      const stay = Math.min(clamp((at - stop.ton + 8) / 6), 1 - smooth(clamp((at - stop.ton - .82) / .17)))
       const t = clamp((now - since) / 260); mix = from + (CLEAR[chosen] - from) * smooth(t)
       if (mix * stay > .001) out.push({ key: 'stekla', map: 'stekla-maska', box: shape.stekla, alpha: +(mix * stay).toFixed(4) })
       const levelNow = stay > .5 ? chosen : 0
