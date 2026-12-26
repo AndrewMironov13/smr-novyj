@@ -236,12 +236,14 @@ form.addEventListener('submit', async e => {
     success.hidden = false
     selected.clear()
     update()
-    success.focus()
+    // Форма исчезла, страница стала короче: без этого ответ прячется под шапку
+    success.focus({ preventScroll: true })
+    success.scrollIntoView({ block: 'center', behavior: 'instant' })
     reach('form_ok')
   } catch (reason) {
     failure.querySelector('p').textContent = reason.message === 'demo' ? 'Это черновик сайта, заявки пока не отправляются' : reason.message === 'limit'
       ? 'Слишком много заявок. Попробуйте через 10 минут или свяжитесь с нами'
-      : 'Не получилось отправить заявку. Позвоните или напишите нам'
+      : 'Не получилось отправить заявку. Позвоните нам'
     failure.hidden = false
     failure.scrollIntoView({ block: 'nearest' })
   } finally {

@@ -13,7 +13,7 @@ export function setupFilm() {
   const { count, put, stop, shape, stills, clips } = JSON.parse($('#film-data').textContent)
   const root = document.documentElement, film = $('#film'), screen = $('.screen'), plane = $('.plane')
   const canvas = $('#stage'), glow = $('#glow'), images = all('.still'), titles = all('.t')
-  const header = $('.mast'), shell = $('.mast-shell'), toggle = $('.menu-toggle'), links = all('#menu a'), dock = $('.dock')
+  const header = $('.mast'), shell = $('.mast-shell'), toggle = $('.menu-toggle'), links = all('#menu a'), dock = $('.dock'), book = $('.captions .btn')
   const prices = $('#prices'), training = $('#training'), reviews = $('#reviews'), request = $('#request')
   const total = put.at(-1), narrow = matchMedia(portrait)
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -46,7 +46,8 @@ export function setupFilm() {
     k = Math.max(.01, (film.offsetHeight - height) / total)
     const y = node => node.getBoundingClientRect().top + scrollY
     top = y(film)
-    marks = { end: top + total * k, prices: y(prices), training: y(training), reviews: y(reviews), request: y(request) }
+    // gone: своя кнопка фильма ушла под верх экрана, можно показывать нижнюю панель
+    marks = { end: top + total * k, gone: y(book) + book.offsetHeight - (y(screen) - top) + total * k, prices: y(prices), training: y(training), reviews: y(reviews), request: y(request) }
     low = innerHeight <= 620
     const ratio = Math.min(devicePixelRatio || 1, 2.5), w = plane.clientWidth, h = plane.clientHeight
     const size = Math.min(1, 1440 / (h * ratio))
@@ -136,7 +137,7 @@ export function setupFilm() {
   // Меню и нижняя панель следят за прокруткой
   function page() {
     const y = scrollY, line = y + innerHeight * .3
-    dock.hidden = !narrow.matches || y < marks.end + 100 || y + innerHeight > marks.request || header.classList.contains('open')
+    dock.hidden = !narrow.matches || y < marks.gone || y + innerHeight > marks.request || header.classList.contains('open')
     // Ниже фильма шапка стоит на чёрном. На телефоне прячется, пока листают вниз
     const below = y > marks.end + 2
     shell.classList.toggle('solid', below)
@@ -144,7 +145,7 @@ export function setupFilm() {
     else if (y > past + 4 && (narrow.matches || innerHeight <= 500)) shell.classList.add('away')
     past = y
     const id = serviceAt(at)
-    const section = line >= marks.request ? 'request' : line >= marks.reviews ? 'reviews' : line >= marks.training ? 'training' : line >= marks.prices ? 'prices' : id === 'full' ? 'armor' : id
+    const section = line >= marks.request ? 'request' : line >= marks.reviews ? 'reviews' : line >= marks.training ? 'training' : line >= marks.prices ? 'prices' : id === 'full' ? 'armor' : id === 'school' ? 'training' : id
     if (active === section) return
     active = section
     for (const link of links) {

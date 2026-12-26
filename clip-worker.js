@@ -6,10 +6,12 @@ let clip = null, want = null, busy = false, expected = [], waiting = 0, drained
 let loading = 0, moved = false, timer, rate = 0   // rate: скорость связи, КБ в секунду
 const cost = { 1: .8, 2: 3 }   // мс на кадр времени, уточняется по ходу
 let pool = []
+let doubt = false, probe = 0, since = 0   // проверка связи, которую браузер назвал 2G
 
 self.onmessage = ({ data }) => {
   if (data.type === 'open') {
     clip = { count: data.count, sources: data.sources.sort((a, b) => b.quality - a.quality) }
+    doubt = data.doubt
     for (const source of clip.sources) for (const part of source.parts) Object.assign(part, { state: 0, loaded: 0, tries: 0, after: 0 })
     feed()
   } else if (data.type === 'want') {
@@ -49,6 +51,15 @@ function feed() {
   }
 }
 
+// Первые 96 КБ решают: быстрее 60 КБ в секунду показываем фильм, медленнее остаются неподвижные кадры
+function check(bytes) {
+  since ||= performance.now()
+  probe += bytes
+  if (probe < 96e3) return
+  doubt = false
+  if (probe / (performance.now() - since) < 60) fail('слабая связь')
+}
+
 async function load(part) {
   const from = performance.now()
   part.state = 1
@@ -62,6 +73,7 @@ async function load(part) {
     part.offsets = null
     part.bytes = bytes
     const push = piece => {
+      if (doubt) check(piece.length)
       bytes.set(piece, received)
       received += piece.length
       if (!part.offsets && received >= 4) {
@@ -220,7 +232,7 @@ function decoderFor({ quality, codec, description, w, h }) {
 }
 
 async function pump() {
-  if (busy) return
+  if (busy || doubt) return
   busy = true
   try {
     for (;;) {

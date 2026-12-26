@@ -9,12 +9,13 @@ export function createFlights({ clips, count, enabled, invalidate, change }) {
   let worker = null, sent = '', last = 0, lastAt = 0, uid = 0, spare = []
 
   if (enabled && typeof VideoDecoder === 'function' && !new URLSearchParams(location.search).has('still') &&
-    !connection?.saveData && !['slow-2g', '2g'].includes(connection?.effectiveType)) {
+    !connection?.saveData) {
     try {
       worker = window.threads?.[0] ?? new Worker(assetURL('/clip-worker.js'))
       worker.onerror = event => fail(event.message)
       worker.onmessage = receive
-      worker.postMessage({ type: 'open', count, sources: clips.map(({ name, parts, ...clip }) => ({ ...clip,
+      // Браузер часто зря называет связь 2G, например через VPN. На слово не верим, worker меряет сам
+      worker.postMessage({ type: 'open', count, doubt: ['slow-2g', '2g'].includes(connection?.effectiveType), sources: clips.map(({ name, parts, ...clip }) => ({ ...clip,
         parts: parts.map(([size, v], i) => ({ size,
           url: new URL(`${BASE}/film/${name}-${String(i).padStart(2, '0')}.bin?v=${v}`, location.href).href })) })) })
     } catch { worker = null }
