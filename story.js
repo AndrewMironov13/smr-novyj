@@ -1,5 +1,5 @@
 // Общее для сборки страницы и фильма
-export const VERSION = 11
+export const VERSION = 12
 // Подпапка сайта. На своём домене пустая, в черновике её подставляет tools/demo.mjs
 export const BASE = '/smr-novyj'
 export const assetURL = path => BASE + path + '?v=' + VERSION

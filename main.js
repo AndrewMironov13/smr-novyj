@@ -1,8 +1,9 @@
 import { setupFilm } from './film.js'
+import { createPaint } from './paint.js'
+import { colorName, cost, total } from './prices.js'
 
 const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
-const rubles = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' ₽'
 
 function campaign() {
   const values = {}
@@ -40,12 +41,18 @@ const utm = campaign(), reach = goals(), film = setupFilm()
 const form = $('#lead'), { phone, consent, website } = form.elements
 const submit = form.querySelector('[type=submit]')
 const failure = $('.failure'), success = $('.success'), list = $('#selected')
-const buttons = all('button[data-id]'), zones = all('.zone'), counters = all('.count'), sum = $('.sum'), car = $('.car')
+const buttons = all('button[data-id]'), zones = all('.zone'), counters = all('.count')
+const parts = all('[data-part], [data-hole]'), preview = $('[data-pic=order]')
+const sums = all('.chapter .sum').map(sum => ({
+  sum, hint: sum.textContent, pic: sum.closest('.car').dataset.pic,
+  group: sum.closest('.box').id.slice(4)
+}))
 const services = new Map(JSON.parse($('#services').textContent).map(item => [item.id, item]))
+const palette = JSON.parse($('#palette').textContent), painter = createPaint()
 const selected = new Set()
-let wrapColor = null, tintLevel = null
-const colorNames = { grey: 'Серый сатин', emerald: 'Изумруд', chameleon: 'Хамелеон', blue: 'Синий' }
-const included = services.get('full').includes
+let finish = 'gloss', solid = 'blue', shift = palette.shift[0].id, tintLevel = 15
+const color = () => ({ id: finish === 'shift' ? shift : solid, finish })
+const tinted = () => [...selected].some(id => services.get(id).group === 'tint')
 
 function showForm() {
   success.hidden = true
@@ -55,33 +62,59 @@ function showForm() {
 const node = (tag, text) => Object.assign(document.createElement(tag), { textContent: text })
 const plural = n => n % 10 === 1 && n % 100 !== 11 ? 'деталь' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? 'детали' : 'деталей'
 
+function summary(sum, items, detail, hint) {
+  if (!items.length) return sum.replaceChildren(node('span', hint))
+  const bill = total(items)
+  if (!bill.price) return sum.replaceChildren(node('span', cost(bill)))
+  const amount = node('b', cost({ ...bill, ask: 0 }))
+  if (bill.ask) detail = `и ещё ${bill.ask} по запросу`
+  sum.replaceChildren(amount)
+  if (detail) sum.append(' ', node('span', detail))
+}
+
 function update() {
+  const items = [...selected].map(id => services.get(id))
+  const lit = new Set(items.flatMap(item => item.includes || [item.id]))
   for (const button of buttons) button.setAttribute('aria-pressed', String(selected.has(button.dataset.id)))
-  const film = [...selected].filter(id => services.get(id).group === 'film')
-  const total = film.reduce((all, id) => all + services.get(id).price, 0)
-  const lit = new Set(selected.has('full') ? [...film, ...included] : film)
   for (const zone of zones) zone.classList.toggle('on', lit.has(zone.dataset.zone))
-  car.classList.toggle('chosen', zones.some(zone => lit.has(zone.dataset.zone)))
-  sum.replaceChildren(...film.length
-    ? [node('b', rubles(total)), node('span', selected.has('full') ? 'Зоны риска' + (film.length > 1 ? ` и ещё ${film.length - 1}` : '') : `${film.length} ${plural(film.length)}`)]
-    : [node('span', 'Нажмите на деталь')])
+  for (const path of parts) path.classList.toggle('on', lit.has(path.dataset.part || path.dataset.hole))
+  $('[data-pic=film]').classList.toggle('chosen', !!$('[data-hole].on'))
+  $('[data-pic=salon]').classList.toggle('clean', selected.has('clean'))
+  preview.hidden = !items.some(item => ['film', 'wrap', 'tint'].includes(item.group))
+
+  const choice = color(), shade = colorName(palette, choice), level = `плёнка ${tintLevel}%`
+  for (const row of all('.swatches')) row.hidden = row.dataset.finish !== finish
+  $(`[name=finish][value="${finish}"]`).checked = true
+  $(`[data-finish="${finish}"] [value="${choice.id}"]`).checked = true
+  $(`[name=tint][value="${tintLevel}"]`).checked = true
+  const colors = finish === 'shift' ? palette.shift : palette.colors
+  painter.update({ ...colors.find(c => c.id === choice.id), finish }, tintLevel, lit)
+
+  for (const { sum, hint, pic, group } of sums) {
+    const section = items.filter(item => item.group === group)
+    let detail = ''
+    if (pic === 'film') detail = selected.has('full') ? 'Зоны риска' + (section.length > 1 ? ` и ещё ${section.length - 1}` : '') : `${section.length} ${plural(section.length)}`
+    if (pic === 'wrap' && selected.has('wrap')) detail = shade
+    if (pic === 'tint') detail = level
+    summary(sum, section, detail, hint)
+  }
   list.replaceChildren()
-  for (const id of selected) {
-    const item = services.get(id), row = document.createElement('button')
+  for (const item of items) {
+    const row = document.createElement('button')
     let text = item.name
-    if (id === 'wrap' && wrapColor) text += ' · ' + colorNames[wrapColor]
-    if (id === 'tint' && tintLevel) text += ` · ${tintLevel}%`
-    if (item.group === 'film') text += ' · ' + rubles(item.price)
+    if (item.id === 'wrap') text += ' · ' + shade
+    if (item.group === 'tint') text += ' · ' + level
+    if (item.price != null) text += ' · ' + cost(item)
     row.type = 'button'
-    row.dataset.remove = id
+    row.dataset.remove = item.id
     row.setAttribute('aria-label', 'Убрать из заявки. ' + item.name)
-    row.append(text, document.createElement('i'))
+    row.append(node('span', text), document.createElement('i'))
     list.append(row)
   }
-  if (total) {
+  if (items.length) {
     const line = node('div', '')
     line.className = 'total'
-    line.append('Бронеплёнка', node('strong', rubles(total)))
+    line.append('Итого ', node('strong', cost(total(items))))
     list.append(line)
   }
   for (const counter of counters) counter.textContent = selected.size || ''
@@ -92,22 +125,46 @@ function choose(id, on = !selected.has(id), seen = false) {
   if (!item || submit.disabled) return
   showForm()
   if (on) {
-    if (id === 'full') for (const part of included) selected.delete(part)
-    if (included.includes(id)) selected.delete('full')
-    if (item.group === 'training') selected.delete('school')
-    // Виды полировки: в заявке остаётся один
-    if (item.one) {
-      const same = [...selected].find(other => services.get(other).one === item.one)
-      if (seen && same) return update()
-      selected.delete(same)
+    for (const part of item.includes || []) selected.delete(part)
+    for (const other of selected) {
+      const current = services.get(other)
+      if (current.includes?.includes(id)) selected.delete(other)
+      if (item.one && current.one === item.one) {
+        if (seen) return
+        selected.delete(other)
+      }
     }
-    // Цвет и плёнку берём с экрана, только если услугу выбрали прямо в фильме
-    if (id === 'wrap') wrapColor = seen ? film.color : null
-    if (id === 'tint') tintLevel = seen && film.tint < 100 ? film.tint : null
+    if (item.group === 'training') selected.delete('school')
+    if (seen && id === 'wrap') {
+      const [paint, type] = palette.film[film.color]
+      finish = type
+      if (type === 'shift') shift = paint
+      else solid = paint
+    }
+    if (seen && id === 'tint' && film.tint < 100) tintLevel = film.tint
     selected.add(id)
   } else selected.delete(id)
   update()
 }
+
+// click срабатывает и при повторном нажатии на уже отмеченный образец
+$('#prices').addEventListener('click', event => {
+  const { name, value } = event.target
+  if (submit.disabled && event.target.matches('input')) return event.preventDefault()
+  if (name === 'finish') {
+    finish = value
+    update()
+  } else if (name === 'paint') {
+    if (finish === 'shift') shift = value
+    else solid = value
+    choose('wrap', true)
+  } else if (name === 'tint') {
+    tintLevel = Number(value)
+    if (tinted()) update()
+    else choose('tint', true)
+  }
+})
+update()
 
 // Разделы прайса: на телефоне раскрываются под фото, на компьютере переключаются слева
 const chapters = all('.chapter'), wide = matchMedia('(min-width: 961px)')
@@ -118,10 +175,12 @@ function open(chapter, on) {
 for (const chapter of chapters) chapter.querySelector('.head').addEventListener('click', () => {
   if (wide.matches) for (const other of chapters) open(other, other === chapter)
   else if (chapter !== chapters[0]) open(chapter, !chapter.classList.contains('open'))
+  painter.prepare()
 })
 wide.addEventListener('change', () => {
   const keep = chapters.findLast(chapter => chapter.classList.contains('open'))
   for (const chapter of chapters) open(chapter, chapter === keep || !wide.matches && chapter === chapters[0])
+  painter.prepare()
 })
 
 const strip = $('.strip')
@@ -130,7 +189,7 @@ all('.arrows button').forEach((button, i) => button.addEventListener('click', ()
 
 document.addEventListener('click', event => {
   if (event.target.closest('a[href="#request"]')) showForm()
-  const zone = event.target.closest('.zone')?.dataset.zone
+  const zone = event.target.closest('.zone')?.dataset.zone || event.target.dataset.hit
   if (zone) return choose(zone)
   // «Узнать цену и даты»: курс могли не отметить, тогда в заявке будет просто обучение
   if (event.target.closest('[data-learn]') && ![...selected].some(id => services.get(id).group === 'training')) choose('school', true)
@@ -208,8 +267,8 @@ form.addEventListener('submit', async e => {
     phone: '+7' + number.slice(-10),
     name: form.elements.namedItem('name').value.trim(),
     consent: consent.checked, website: website.value,
-    services: [...selected], color: selected.has('wrap') ? wrapColor : null,
-    tint: selected.has('tint') ? tintLevel : null, utm
+    services: [...selected], color: selected.has('wrap') ? color() : null,
+    tint: tinted() ? tintLevel : null, utm
   })
   submit.textContent = 'Отправляем…'
   submit.disabled = true
@@ -235,6 +294,10 @@ form.addEventListener('submit', async e => {
     form.hidden = true
     success.hidden = false
     selected.clear()
+    finish = 'gloss'
+    solid = 'blue'
+    shift = palette.shift[0].id
+    tintLevel = 15
     update()
     // Форма исчезла, страница стала короче: без этого ответ прячется под шапку
     success.focus({ preventScroll: true })

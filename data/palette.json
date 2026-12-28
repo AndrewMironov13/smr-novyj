@@ -1,0 +1,155 @@
+{
+ "film": {
+  "grey": [
+   "grey",
+   "satin"
+  ],
+  "emerald": [
+   "emerald",
+   "gloss"
+  ],
+  "chameleon": [
+   "chameleon",
+   "shift"
+  ],
+  "blue": [
+   "blue",
+   "gloss"
+  ]
+ },
+ "finishes": {
+  "gloss": "Глянец",
+  "satin": "Сатин",
+  "shift": "Хамелеон"
+ },
+ "colors": [
+  {
+   "id": "white",
+   "name": "Белый",
+   "hex": "#e9eaec"
+  },
+  {
+   "id": "grey",
+   "name": "Серый",
+   "hex": "#8b8e93"
+  },
+  {
+   "id": "graphite",
+   "name": "Графит",
+   "hex": "#44484f"
+  },
+  {
+   "id": "black",
+   "name": "Чёрный",
+   "hex": "#0d0e11"
+  },
+  {
+   "id": "sand",
+   "name": "Песочный",
+   "hex": "#b59a6b"
+  },
+  {
+   "id": "bronze",
+   "name": "Бронза",
+   "hex": "#7a4a2c"
+  },
+  {
+   "id": "yellow",
+   "name": "Жёлтый",
+   "hex": "#f2b705"
+  },
+  {
+   "id": "orange",
+   "name": "Оранжевый",
+   "hex": "#e8560c"
+  },
+  {
+   "id": "red",
+   "name": "Красный",
+   "hex": "#c01019"
+  },
+  {
+   "id": "burgundy",
+   "name": "Бордо",
+   "hex": "#5b0f1c"
+  },
+  {
+   "id": "pink",
+   "name": "Розовый",
+   "hex": "#c96f8f"
+  },
+  {
+   "id": "purple",
+   "name": "Фиолетовый",
+   "hex": "#5a1f9e"
+  },
+  {
+   "id": "blue",
+   "name": "Синий",
+   "hex": "#1a3fd0"
+  },
+  {
+   "id": "sky",
+   "name": "Голубой",
+   "hex": "#7fb4d6"
+  },
+  {
+   "id": "teal",
+   "name": "Бирюзовый",
+   "hex": "#12808a"
+  },
+  {
+   "id": "mint",
+   "name": "Мятный",
+   "hex": "#5fb79c"
+  },
+  {
+   "id": "emerald",
+   "name": "Изумруд",
+   "hex": "#0d5c43"
+  },
+  {
+   "id": "khaki",
+   "name": "Хаки",
+   "hex": "#6f7a4a"
+  }
+ ],
+ "shift": [
+  {
+   "id": "chameleon",
+   "name": "Синий в фиолетовый",
+   "hex": [
+    "#0f7f98",
+    "#1f5fb0",
+    "#7a22c8"
+   ]
+  },
+  {
+   "id": "chameleon-gold",
+   "name": "Зелёный в золото",
+   "hex": [
+    "#0c6b45",
+    "#6f8a1e",
+    "#d39a1c"
+   ]
+  },
+  {
+   "id": "chameleon-copper",
+   "name": "Пурпур в медь",
+   "hex": [
+    "#5b1a86",
+    "#b0246a",
+    "#d8692a"
+   ]
+  },
+  {
+   "id": "chameleon-ice",
+   "name": "Сталь в лазурь",
+   "hex": [
+    "#6d7580",
+    "#4d93c4",
+    "#2ad0d8"
+   ]
+  }
+ ]
+}

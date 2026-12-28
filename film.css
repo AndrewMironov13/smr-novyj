@@ -191,7 +191,8 @@
   .captions > .btn { width: 100%; min-height: 54px; font-size: 17px }
   .t { bottom: calc(100% + 16px) }
   .story h1 { font-size: clamp(30px, 10.2vw, 44px) }
-  .story h2 { font-size: clamp(30px, 9.6vw, 44px); white-space: nowrap }
+  /* По самой длинной строке «ПОЛНАЯ ОКЛЕЙКА», 9,9 кегля */
+  .story h2 { font-size: min(calc((100vw - 2 * var(--side)) / 9.95), 44px); white-space: nowrap }
   .t p { flex-wrap: nowrap; justify-content: space-between; margin-top: 10px; font-size: 16px }
   .t:first-child p { display: block }
   .t strong { font-size: 21px }
@@ -215,7 +216,7 @@
   .mast .brand img { height: 44px }
   .mast .brand img + img { height: 16px }
   .story h1 { font-size: 60px }
-  .story h2 { font-size: min(9.3vw, 68px) }
+  .story h2 { font-size: min(8.4vw, 68px) }
   .t p { font-size: 21px; justify-content: flex-start }
   .row { max-width: 480px }
 }

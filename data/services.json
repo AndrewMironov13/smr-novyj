@@ -2,12 +2,14 @@
   {
     "id": "film", "title": "Бронеплёнка", "from": "от 2 000 ₽",
     "items": [
-      { "id": "full", "name": "Зоны риска целиком", "price": 95000, "includes": ["hood", "bumper", "fender", "mirror", "pillar"] },
+      { "id": "full", "name": "Зоны риска целиком", "price": 55000, "least": true, "includes": ["hood", "bumper", "fender", "mirror", "pillar"] },
       { "id": "hood", "name": "Капот", "price": 20000 },
       { "id": "bumper", "name": "Бампер", "price": 25000 },
       { "id": "fender", "name": "Крыло", "price": 12000 },
       { "id": "door", "name": "Дверь", "price": 12000 },
-      { "id": "mirror", "name": "Зеркало", "price": 5000 },
+      { "id": "optics", "name": "Оптика", "price": 6000 },
+      { "id": "windshield", "name": "Лобовое стекло", "price": 35000 },
+      { "id": "mirror", "name": "Зеркало", "price": 6000 },
       { "id": "pillar", "name": "Стойка лобового", "price": 2000 },
       { "id": "strip", "name": "Полоса на крышу", "price": 8000 },
       { "id": "sills", "name": "Пороги внутри ×4", "order": "Внутренние пороги ×4", "price": 8000 },
@@ -15,15 +17,24 @@
     ]
   },
   {
-    "id": "wrap", "title": "Оклейка в цвет", "from": "от 22 000 ₽", "photo": "krysha", "alt": "Крыша белой машины под чёрной глянцевой плёнкой", "at": "50% 38%",
-    "link": ["#wrap", "Примерить цвет на BMW"],
+    "id": "wrap", "live": "wrap", "title": "Оклейка в цвет", "from": "от 22 000 ₽", "photo": "krysha", "alt": "Крыша белой машины под чёрной глянцевой плёнкой", "at": "50% 38%",
     "items": [
-      { "id": "wrap", "name": "Полная оклейка в цвет", "price": null },
+      { "id": "wrap", "name": "Полная оклейка", "price": 170000, "least": true },
       { "id": "roof", "name": "Крыша в чёрный глянец", "price": 22000 }
     ]
   },
   {
-    "id": "polish", "title": "Полировка", "from": "от 16 000 ₽", "photo": "polirovka", "alt": "Чёрный капот после полировки, в нём отражаются лампы студии", "at": "50% 42%",
+    "id": "tint", "live": "tint", "title": "Тонировка", "from": "от 3 000 ₽", "photo": "steklo", "alt": "Чёрный внедорожник с тонированными стёклами", "at": "50% 46%",
+    "base": { "price": 3000, "least": true },
+    "items": [
+      { "id": "tint", "name": "Все стёкла", "order": "Тонировка", "price": 3000, "least": true, "includes": ["tint-windshield", "tint-front", "tint-rear"] },
+      { "id": "tint-windshield", "zone": "windshield", "name": "Лобовое", "order": "Тонировка, лобовое", "price": null },
+      { "id": "tint-front", "zone": "glass-front", "name": "Передние боковые", "order": "Тонировка, передние боковые", "price": null },
+      { "id": "tint-rear", "zone": "glass-rear", "name": "Задняя часть", "order": "Тонировка, задняя часть", "price": null }
+    ]
+  },
+  {
+    "id": "polish", "live": "polish", "title": "Полировка", "from": "от 16 000 ₽", "photo": "polirovka", "alt": "Чёрный капот после полировки, в нём отражаются лампы студии", "at": "50% 42%",
     "items": [
       { "id": "polish", "name": "Полировка", "price": 16000, "hidden": true, "one": "polish" },
       { "id": "polish-1", "name": "Лайт", "note": "Один этап", "order": "Полировка лайт", "price": 16000, "one": "polish" },
@@ -33,15 +44,21 @@
     ]
   },
   {
-    "id": "interior", "title": "Салон", "from": "от 16 000 ₽", "photo": "salon", "alt": "Салон BMW с рыжими сиденьями после химчистки", "at": "50% 62%",
+    "id": "interior", "live": "salon", "title": "Химчистка и салон", "from": "от 16 000 ₽", "photo": "salon", "alt": "Салон BMW с рыжими сиденьями после химчистки", "at": "50% 62%",
     "items": [
-      { "id": "clean", "name": "Химчистка", "note": "С разбором сидений и багажника", "order": "Химчистка с разбором сидений и багажника", "price": 16000 },
-      { "id": "wheel", "name": "Перетяжка руля", "price": 25000 },
-      { "id": "retrim", "name": "Перешив салона", "price": null }
+      { "id": "clean", "name": "Химчистка целиком", "note": "С разбором сидений и багажника", "order": "Химчистка с разбором сидений и багажника", "price": 16000, "includes": ["clean-ceiling", "clean-seats", "clean-doors", "clean-dash", "clean-floor", "clean-trunk"] },
+      { "id": "clean-ceiling", "zone": "ceiling", "name": "Потолок", "order": "Химчистка потолка", "price": null },
+      { "id": "clean-seats", "zone": "seats", "name": "Сиденья", "order": "Химчистка сидений", "price": null },
+      { "id": "clean-doors", "zone": "doors", "name": "Двери", "order": "Химчистка дверей", "price": null },
+      { "id": "clean-dash", "zone": "dash", "name": "Панель", "order": "Химчистка панели", "price": null },
+      { "id": "clean-floor", "zone": "floor", "name": "Пол и коврики", "order": "Химчистка пола и ковриков", "price": null },
+      { "id": "clean-trunk", "name": "Багажник", "order": "Химчистка багажника", "price": null },
+      { "id": "wheel", "row": true, "name": "Перетяжка руля", "price": 25000 },
+      { "id": "retrim", "row": true, "name": "Перешив салона", "price": null }
     ]
   },
   {
-    "id": "wash", "title": "Мойка", "from": "от 6 000 ₽", "photo": "pena", "alt": "Чёрная машина в пене в студии SMR", "at": "50% 58%",
+    "id": "wash", "live": "wash", "title": "Мойка", "from": "от 6 000 ₽", "photo": "pena", "alt": "Чёрная машина в пене в студии SMR", "at": "50% 58%",
     "pair": ["do", "posle", "Двигатель до мойки", "Двигатель после мойки"],
     "items": [
       { "id": "wash", "name": "Детейлинг-мойка", "price": 7000 },
@@ -50,11 +67,10 @@
     ]
   },
   {
-    "id": "glass", "title": "Стёкла и фары", "from": "от 3 000 ₽", "photo": "steklo", "alt": "Чёрный внедорожник с тонированными стёклами", "at": "50% 46%",
+    "id": "glass", "live": "glass", "title": "Фары и сколы", "from": "", "photo": "fara", "alt": "Фара машины в студии SMR", "at": "50% 50%",
     "items": [
-      { "id": "tint", "name": "Тонировка", "price": 3000, "least": true },
-      { "id": "headlights", "name": "Полировка фар", "price": null },
-      { "id": "chip-glass", "name": "Ремонт сколов на лобовом", "price": null }
+      { "id": "headlights", "zone": "optics", "name": "Полировка фар", "price": null },
+      { "id": "chip-glass", "zone": "windshield", "name": "Ремонт сколов на лобовом", "price": null }
     ]
   },
   {
